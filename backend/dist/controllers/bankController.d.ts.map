@@ -1,0 +1,1 @@
+{"version":3,"file":"bankController.d.ts","sourceRoot":"","sources":["../../src/controllers/bankController.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,OAAO,EAAE,QAAQ,EAAE,MAAM,SAAS,CAAC;AAO5C,eAAO,MAAM,cAAc;yBACE,OAAO,OAAO,QAAQ;uBAuBxB,OAAO,OAAO,QAAQ;yBA0BpB,OAAO,OAAO,QAAQ;0BAgCrB,OAAO,OAAO,QAAQ;2BA2CrB,OAAO,OAAO,QAAQ;CA2CpD,CAAC"}

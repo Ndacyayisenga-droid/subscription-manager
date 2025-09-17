@@ -1,0 +1,127 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String?
+  name      String?
+  avatar    String?
+  provider  String   @default("email") // email, google
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  bankAccounts BankAccount[]
+  subscriptions Subscription[]
+  notifications Notification[]
+  settings UserSettings?
+
+  @@map("users")
+}
+
+model BankAccount {
+  id          String   @id @default(cuid())
+  userId      String
+  plaidItemId String   @unique
+  plaidAccessToken String
+  institutionName String
+  accountName String
+  accountType String
+  accountId   String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("bank_accounts")
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  bankAccountId String
+  plaidTransactionId String @unique
+  amount        Float
+  date          DateTime
+  merchantName  String?
+  category      String
+  description   String
+  isRecurring   Boolean  @default(false)
+  isSubscription Boolean @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  bankAccount BankAccount @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+  subscription Subscription?
+
+  @@map("transactions")
+}
+
+model Subscription {
+  id            String   @id @default(cuid())
+  userId        String
+  transactionId String?  @unique
+  name          String
+  merchantName  String
+  amount        Float
+  frequency     String   // monthly, yearly, weekly, etc.
+  nextBillingDate DateTime?
+  isActive      Boolean  @default(true)
+  canCancelOnline Boolean @default(false)
+  cancellationUrl String?
+  category      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id])
+
+  @@map("subscriptions")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // subscription_detected, upcoming_charge, cancellation_success
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  metadata  String?  // JSON string for SQLite
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model UserSettings {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  emailNotifications    Boolean  @default(true)
+  inAppNotifications    Boolean  @default(true)
+  subscriptionAlerts    Boolean  @default(true)
+  upcomingChargeAlerts  Boolean  @default(true)
+  weeklyDigest          Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
